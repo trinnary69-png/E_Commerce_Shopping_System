@@ -23,7 +23,7 @@ def home():
 
 @app.route("/admin", methods=["GET", "POST"])
 def admin_login():
-
+    
     if request.method == "POST":
 
         username = request.form["username"]

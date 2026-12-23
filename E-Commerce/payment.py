@@ -1,3 +1,5 @@
+
+"""TRIN Nary"""
 class Payment:
     tax_rate = 10
     def __init__(self, subtotal, discount_rate=0):

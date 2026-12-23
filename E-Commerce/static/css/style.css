@@ -1,3 +1,16 @@
+.admin-login-btn {
+    background-color: #333;
+    color: white !important;
+    padding: 10px 18px;
+    border-radius: 5px;
+    text-decoration: none;
+    display: inline-block;
+}
+
+.admin-login-btn:hover {
+    background-color: #555;
+}
+
 .product-container {
     display: flex;
     flex-wrap: wrap;
