@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Checkout</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+    <h1>Checkout</h1>
+
+    <h2>Order Summary</h2>
+
+    <table>
+        <tr>
+            <th>Product</th>
+            <th>Price</th>
+            <th>Quantity</th>
+            <th>Subtotal</th>
+        </tr>
+
+        {% for item in cart %}
+        <tr>
+            <td>{{ item.product.name }}</td>
+
+            <td>${{ "%.2f"|format(item.product.price) }}</td>
+
+            <td>{{ item.quantity }}</td>
+
+            <td>
+                ${{ "%.2f"|format(item.product.price * item.quantity) }}
+            </td>
+        </tr>
+        {% endfor %}
+    </table>
+
+    <h2>Payment Summary</h2>
+
+    <p>Subtotal: ${{ "%.2f"|format(payment.subtotal) }}</p>
+
+    {% if promotion_name %}
+    <p>Promotion: {{ promotion_name }}</p>
+    {% endif %}
+
+    <p>Discount: ${{ "%.2f"|format(payment.discount) }}</p>
+
+    <p>Tax (10%): ${{ "%.2f"|format(payment.tax) }}</p>
+
+    <h3>Total: ${{ "%.2f"|format(payment.total_amount) }}</h3>
+
+    <form action="{{ url_for('checkout') }}" method="POST">
+        <button type="submit">Confirm Order</button>
+    </form>
+
+    <br>
+
+    <a href="{{ url_for('view_cart') }}">Back to Cart</a>
+
+</body>
+
+</html>

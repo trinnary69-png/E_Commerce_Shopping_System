@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>My Orders</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+    <h1>My Orders</h1>
+
+    <a href="{{ url_for('home') }}">Home</a>
+
+    {% if orders %}
+
+    {% for order in orders %}
+
+    <h2>Order ID: {{ order.order_id }}</h2>
+
+    <table>
+        <tr>
+            <th>Product</th>
+            <th>Price</th>
+            <th>Quantity</th>
+            <th>Subtotal</th>
+        </tr>
+
+        {% for item in order.products %}
+        <tr>
+            <td>{{ item.product.name }}</td>
+            <td>${{ "%.2f"|format(item.product.price) }}</td>
+            <td>{{ item.quantity }}</td>
+            <td>
+                ${{ "%.2f"|format(item.product.price * item.quantity) }}
+            </td>
+        </tr>
+        {% endfor %}
+    </table>
+
+    <p>Discount: ${{ "%.2f"|format(order.payment.discount) }}</p>
+
+    <p>Tax: ${{ "%.2f"|format(order.tax) }}</p>
+
+    <h3>Total: ${{ "%.2f"|format(order.total_amount) }}</h3>
+
+    <hr>
+
+    {% endfor %}
+
+    {% else %}
+
+    <p>You don't have any orders yet!</p>
+
+    {% endif %}
+
+</body>
+
+</html>

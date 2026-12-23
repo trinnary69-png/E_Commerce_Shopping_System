@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>My E-Commerce Store</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+    <!-- Navigation Bar -->
+    <nav class="navbar">
+
+        <div class="logo">MyStore</div>
+
+        <div class="nav-links">
+            <a href="/">Home</a>
+            <a href="#products">Products</a>
+
+            {% if session.get("customer_email") %}
+            <span>Welcome, {{ session.get("customer_email") }}</span>
+            <a href="{{ url_for('my_orders') }}">My Orders</a>
+            <a href="{{ url_for('logout') }}">Logout</a>
+            {% else %}
+            <a href="{{ url_for('register') }}">Register</a>
+            <a href="{{ url_for('login') }}">Login</a>
+            {% endif %}
+
+            <a href="{{ url_for('view_cart') }}">Cart</a>
+        </div>
+
+    </nav>
+
+    <!-- Homepage Banner -->
+    <section class="hero">
+
+        <h1>Welcome to MyStore!</h1>
+
+        <p>Discover your favorite products and enjoy shopping.</p>
+
+        <a href="#products" class="shop-btn">Shop Now</a>
+
+    </section>
+
+    <!-- Products Section -->
+    <section class="products" id="products">
+
+        <h2>Our Products</h2>
+        <div class="product-container">
+            {% for product in products %}
+            <div class="product-card">
+                <!--- Product image --->
+                <img src="{{ url_for('static', filename='images/' +product.image) }}" alt="{{ product.name }}"
+                    class="product-image">
+
+                <h3>{{ product.name }}</h3>
+                <p>Price: ${{ "%.2f" | format(product.price)}}</p>
+                <p>Category: {{ product.category}}</p>
+                <p>Available: {{ product.quantity}}</p>
+
+                <form action="{{ url_for('add_to_cart', product_id=product.product_id) }}" method="POST">
+
+                    <input type="number" name="quantity" value="1" min="1" required>
+
+                    <button type="submit" class="add-cart-btn">
+                        Add to Cart
+                    </button>
+
+                </form>
+            </div>
+            {% endfor %}
+        </div>
+    </section>
+
+</body>
+
+</html>
