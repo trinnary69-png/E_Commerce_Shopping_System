@@ -1,0 +1,22 @@
+product_id,name,price,quantity,category,image
+C01,Blue T-Shirt,11.0,46,clothing,Blue_T-Shirt.jpg
+C02,Oversized T-Shirt,15.0,11,Clothing,Oversized_T-Shirt.jpg
+C03,Polo Shirt,18.0,9,Clothing,Polo_Shirt.jpg
+C04,Long Sleeve Shirt,20.0,12,Clothing,Long_Sleeve_Shirt.jpg
+C05,Blue Jeans,25.0,12,Clothing,Blue_Jeans.jpg
+C06,Black Jeans,27.0,10,Clothing,Black_Jeans.jpg
+C07,Casual Trousers,22.0,9,Clothing,Casual_Trousers.jpg
+C08,Summer Dress,30.0,8,Clothing,Summer_Dress.jpg
+C09,Floral Dress,32.0,6,Clothing,Floral_Dress.jpg
+C10,Pleated Skirt,18.0,13,Clothing,Pleated_Skirt.jpg
+C11,Hoodie,28.0,7,Clothing,Hoodie.jpg
+C12,Cardigan,26.0,5,Clothing,Cardigan.jpg
+F02,Sandals,16.0,20,Footwear,Sandals.jpg
+F03,Canvas Shoes,24.0,4,Footwear,Canvas_Shoes.jpg
+A01,Shoulder Bag,22.0,9,Accessories,Shoulder_Bag.jpg
+A02,Handbag,29.0,6,Accessories,Handbag.jpg
+A03,Backpack,27.0,12,Accessories,Backpack.jpg
+A04,Baseball Cap,10.0,4,Accessories,Baseball_Cap.jpg
+A05,Leather Belt,14.0,3,Accessories,Leather_Belt.jpg
+C013,Jeans,12.0,12,Clothing,Jeans.jpg
+F01,Sneakers,16.0,11,Footwear,Sneakers.jpg

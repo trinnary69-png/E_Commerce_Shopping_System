@@ -1,0 +1,5 @@
+order_id,customer_email,product_id,product_name,price,quantity,discount_rate,discount,subtotal,tax,total_amount
+1,nana@gmail.com,C02,Oversized T-Shirt,15.0,4,0.0,0.0,60.0,6.0,66.0
+2,hana@gmail.com,C05,Blue Jeans,25.0,4,0.0,0.0,100.0,10.0,110.0
+3,ji@gmail.com,C03,Polo Shirt,18.0,4,0.0,0.0,72.0,7.2,79.2
+4,mao@gmail.com,C03,Polo Shirt,18.0,1,25.0,4.5,18.0,1.35,14.85
