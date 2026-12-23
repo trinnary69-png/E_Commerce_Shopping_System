@@ -46,6 +46,19 @@ def admin_login():
         orders=orders
     )
 
+@app.route("/admin/orders")
+def admin_orders():
+
+    if "admin" not in session:
+        flash("Please login as admin first!")
+        return redirect(url_for("admin_login"))
+
+    return render_template(
+        "admin.html",
+        products=products,
+        orders=orders
+    )
+
 @app.route("/admin/add_product", methods=["POST"])
 def add_product():
 

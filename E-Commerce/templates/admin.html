@@ -195,29 +195,59 @@
 
     <section id="orders">
 
-        <h2>Manage Customer Orders</h2>
+        <section id="orders">
 
-        {% for order in orders %}
+            <h2>Manage Customer Orders</h2>
 
-        <h3>Order ID: {{ order.order_id }}</h3>
+            {% for order in orders %}
 
-        <p>Customer: {{ order.customer_email }}</p>
+            <div class="order-card">
 
-        <p>Total: ${{ "%.2f"|format(order.total_amount) }}</p>
+                <h3>Order ID: {{ order.order_id }}</h3>
 
-        {% else %}
+                <p>Customer: {{ order.customer_email }}</p>
 
-        <p>No customer orders yet.</p>
+                <h4>Purchased Products:</h4>
 
-        {% endfor %}
+                {% for item in order.products %}
 
-    </section>
+                <p>
+                    {{ item.product.name }}
+                    (Quantity: {{ item.quantity }})
+                    - ${{ "%.2f"|format(item.product.price * item.quantity) }}
+                </p>
 
-    {% endif %}
+                {% endfor %}
 
-    <br>
+                <hr>
 
-    <a href="{{ url_for('home') }}">Back to Home</a>
+                <p>Subtotal: ${{ "%.2f"|format(order.subtotal) }}</p>
+
+                <p>Discount: ${{ "%.2f"|format(order.payment.discount) }}</p>
+
+                <p>Tax: ${{ "%.2f"|format(order.tax) }}</p>
+
+                <h3>
+                    Total Payment: ${{ "%.2f"|format(order.total_amount) }}
+                </h3>
+
+            </div>
+
+            <hr>
+
+            {% else %}
+
+            <p>No customer orders yet.</p>
+
+            {% endfor %}
+
+        </section>
+
+        {% endif %}
+
+        <br>
+
+        <a href="{{ url_for('home') }}">Back to Home</a>
 
 </body>
 
