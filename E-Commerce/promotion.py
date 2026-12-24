@@ -7,11 +7,41 @@ p_file = Path(__file__).parent/ "data" / "promotions.csv"
 
 class Promotion:
     def __init__(self, promotion_id, name, discount_rate, start_date, end_date):
-        self.promotion_id = str(promotion_id)
-        self.name = name
-        self.discount_rate = float(discount_rate)
-        self.start_date = date.fromisoformat(start_date)
-        self.end_date = date.fromisoformat(end_date)
+        self.__promotion_id = str(promotion_id)
+        self.__name = name
+        self.__discount_rate = float(discount_rate)
+
+        if not 0 <= discount_rate <= 100:
+            raise ValueError("Discount rate must be between 0 and 100!")
+
+        self.__start_date = date.fromisoformat(start_date)
+        self.__end_date = date.fromisoformat(end_date)
+
+        if self.__start_date > self.__end_date:
+            raise ValueError("Start date cannot be after and end!")
+    @property
+    def promotion_id(self):
+        return self.__promotion_id
+
+    @property
+    def name(self):
+        return self.__name
+
+    @name.setter
+    def name(self, value):
+        self.__name = value
+
+    @property
+    def discount_rate(self):
+        return self.__discount_rate
+
+    @property
+    def start_date(self):
+        return self.__start_date
+
+    @property
+    def end_date(self):
+        return self.__end_date
 
     def active(self):
         today = date.today()
@@ -59,13 +89,17 @@ class Promotion:
             reader = csv.DictReader(file)
 
             for row in reader:
-                promotion = Promotion(
-                    row["promotion_id"],
-                    row["name"],
-                    row["discount_rate"],
-                    row["start_date"],
-                    row["end_date"]
-                )
-                promotions.append(promotion)
-
+                try:
+                    promotion = Promotion(
+                        row["promotion_id"],
+                        row["name"],
+                        row["discount_rate"],
+                        row["start_date"],
+                        row["end_date"]
+                    )
+                    promotions.append(promotion)
+                except (ValueError, TypeError, KeyError):
+                    print("Invalid promotion data")
+                    continue
+                
         return promotions

@@ -8,18 +8,65 @@ from promotion import Promotion
 order_file = Path(__file__).parent / "data" / "order.csv"
 
 class Order:
-    TAX_rate = 10
+    
     def __init__(self, order_id, customer_email, products, subtotal, discount_rate=0):
-        self.order_id = order_id
-        self.customer_email = customer_email
-        self.products = products
-        self.subtotal = float(subtotal)
-        self.discount_rate = discount_rate
+        self.__order_id = str(order_id)
+        self.__customer_email = customer_email
+        self.__products = products
+        self.__subtotal = float(subtotal)
 
-        self.payment = Payment(self.subtotal, discount_rate)
-        self.tax = self.payment.tax
-        self.total_amount = self.payment.total_amount
+        self.__discount_rate = float(discount_rate)
 
+        if self.__subtotal <0:
+            raise ValueError("Subtotal cannot be negative!")
+
+        if not 0 <= self.__discount_rate <= 100:
+            raise ValueError("Discount rate must be between 0 and 100!")
+
+        self.__payment = Payment(self.__subtotal, self.__discount_rate)
+        self.__tax = self.__payment.tax
+        self.__total_amount = self.__payment.total_amount
+
+    @property
+    def order_id(self):
+        return self.__order_id
+    
+    @property
+    def customer_email(self):
+        return self.__customer_email
+    
+    @customer_email.setter
+    def customer_email(self, value):
+        self.__customer_email = value
+
+    @property
+    def products(self):
+        return self.__products
+    
+    @property
+    def subtotal(self):
+        return self.__subtotal
+    
+    @property
+    def discount_rate(self):
+        return self.__discount_rate
+
+    @property
+    def payment(self):
+        return self.__payment
+
+    @payment.setter
+    def payment(self, value):
+        self.__payment = value
+
+    @property
+    def tax(self):
+        return self.__tax
+
+    @property
+    def total_amount(self):
+        return self.__total_amount
+    
     @staticmethod
     def place_order(customer, products, shopping_carts, orders, promotions):
         print("\n ======== Place Order ========")
@@ -46,8 +93,9 @@ class Order:
             )
         print("-"*70)
 
-        comfirm = input("\n Do you comfirm the order?(Yes/No):").strip().lower()
-        if comfirm not in ("yes", "y"):
+        confirm = input("\n Do you comfirm the order? (Yes/No): ").strip().lower()
+
+        if confirm not in ("yes", "y"):
             print("Order cancelled!")
             return
         print("Order comfirmed!")
@@ -57,7 +105,12 @@ class Order:
             if item["quantity"] > product.quantity:
                 print("Not enough stock for product: ", product.name)
                 return
-        order_id = len(orders) + 1
+            
+        order_id = max(
+            (int(order.order_id) for order in orders), 
+            default=0
+        ) + 1
+
         # Check for active promotion
         active_promotion = Promotion.get_active_promotion(promotions)
 
@@ -77,6 +130,7 @@ class Order:
             discount_rate
         )
         order.payment.display_payment()
+        
         orders.append(order)
 
         for item in cart:
@@ -94,6 +148,11 @@ class Order:
         print("Order ID: ", order_id)
 
     def display_order(self):
+
+        print(f"\n Order ID : {self.order_id}")
+        print(f"Customer    : {self.customer_email}")
+
+        print("-"*70)
         print(f"{'ID':<10}{'Product':<20}{'Price':<12}{'Quantity':<10}{'Subtotal'}")
         print("-"*70)
         for item in self.products:
@@ -101,11 +160,13 @@ class Order:
             quantity = item["quantity"]
             subtotal = product.price * quantity
             print(
+                f"{product.product_id:<10}"
                 f"{product.name:<20}"
                 f"${product.price:<12.2f}"
                 f"{quantity:<10}"
                 f"${subtotal:<.2f}"
             )
+
         print("-"*70)
         self.payment.display_payment()
 
@@ -162,7 +223,7 @@ class Order:
                         "quantity": quantity,
                         "discount_rate": o.discount_rate,
                         "discount": o.payment.discount,
-                        "subtotal": product.price * quantity,
+                        "subtotal": o.subtotal,
                         "tax": o.tax,
                         "total_amount": o.total_amount
                     })
@@ -174,45 +235,71 @@ class Order:
 
         if not order_file.exists():
             return orders
+
         product_dict = {
             product.product_id: product
             for product in products
         }
+
         order_data = {}
-        with open(order_file, "r", newline="", encoding="utf-8") as file:
-            reader = csv.DictReader(file)
 
-            for r in reader:
-                order_id = r["order_id"]
-                product_id = r["product_id"]
-                product = product_dict.get(product_id)
+        try:
+            with open(order_file, "r", newline="", encoding="utf-8") as file:
+                reader = csv.DictReader(file)
 
-                if product is None:
-                    continue
-                quantity = int(r["quantity"])
+                for r in reader:
+                    try:
+                        order_id = r["order_id"]
+                        customer_email = r["customer_email"]
+                        product_id = r["product_id"]
 
-                if order_id not in order_data:
-                    order_data[order_id] = {
-                        "customer_email": r["customer_email"],
-                        "products": [],
-                        "subtotal": 0,
-                        "discount_rate": float(r.get("discount_rate") or 0)
-                    }
-                order_data[order_id]["products"].append({
-                    "product": product,
-                    "quantity": quantity
-                })
+                        product = product_dict.get(product_id)
 
-                order_data[order_id]["subtotal"] += product.price * quantity
+                        if product is None:
+                            continue
+
+                        quantity = int(r["quantity"])
+                        discount_rate = float(r.get("discount_rate") or 0)
+
+                        if quantity <= 0 or not 0 <= discount_rate <= 100:
+                            continue
+
+                    except (ValueError, TypeError, KeyError):
+                        continue
+
+                    if order_id not in order_data:
+                        order_data[order_id] = {
+                            "customer_email": customer_email,
+                            "products": [],
+                            "subtotal": 0,
+                            "discount_rate": discount_rate
+                        }
+
+                    order_data[order_id]["products"].append({
+                        "product": product,
+                        "quantity": quantity
+                    })
+
+                    order_data[order_id]["subtotal"] += product.price * quantity
+
+        except (OSError, csv.Error) as e:
+            print(f"Error loading orders: {e}")
+            return orders
+
         for order_id, data in order_data.items():
-            order = Order(
-                order_id,
-                data["customer_email"],
-                data["products"],
-                data["subtotal"],
-                data["discount_rate"]
-            )
-            orders.append(order)
+            try:
+                order = Order(
+                    order_id,
+                    data["customer_email"],
+                    data["products"],
+                    data["subtotal"],
+                    data["discount_rate"]
+                )
+                orders.append(order)
+
+            except (ValueError, TypeError):
+                continue
+
         return orders
     
     @staticmethod

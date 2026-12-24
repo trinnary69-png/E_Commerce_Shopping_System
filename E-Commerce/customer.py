@@ -2,15 +2,30 @@
 """TOM Somary"""
 import csv
 from pathlib import Path
+from user import User
 
 cus_file = Path(__file__).parent / "data" / "customer.csv"
 
-class Customer:
+class Customer(User):
     def __init__(self, customer_id, name, email, password):
-        self.customer_id = customer_id
-        self.name = name
+        super().__init__(name, password)
+        self.__customer_id = customer_id
         self.email = email
-        self.password = password
+    #Encapsutation
+    @property
+    def customer_id(self):
+        return self.__customer_id
+    @property
+    def email(self):
+        return self.__email
+    @email.setter
+    def email(self, value):
+        if "@" not in value:
+            raise ValueError("Invalid email address!")
+        self.__email = value
+    
+    def get_role(self):
+        return "Customer"
 
     def view_profile(self):
         print("Customer ID:", self.customer_id)
@@ -18,6 +33,12 @@ class Customer:
         print("Email:", self.email)
 
     def update_profile(self, name, email):
+        if not name.strip():
+            raise ValueError("Name cannot be empty!")
+
+        if "@" not in email:
+            raise ValueError("Invalid email address!")
+        
         self.name = name
         self.email = email
         print("Profile updated successfully!")
@@ -56,12 +77,17 @@ class Customer:
             reader = csv.DictReader(file)
 
             for r in reader:
-                customer = Customer(
-                    r["customer_id"],
-                    r["name"],
-                    r["email"],
-                    r["password"]
-                )
-                cus.append(customer)
+                try:    
+                    customer = Customer(
+                        r["customer_id"],
+                        r["name"],
+                        r["email"],
+                        r["password"]
+                    )
+                    cus.append(customer)
+
+                except (ValueError, TypeError, KeyError):
+                    print("Invalid customer data.")
+                    continue
         return cus
     

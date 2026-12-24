@@ -6,12 +6,47 @@ file_path = Path(__file__).parent / "data" / "products.csv"
 
 class Product:
     def __init__(self, product_id, name, price, quantity, category, image):
-        self.product_id = str(product_id)
-        self.name = name
-        self.price = float(price)
-        self.quantity = int(quantity)
-        self.category = category
-        self.image = image
+        self.__product_id = str(product_id)
+        self.__name = name
+        self.__price = float(price)
+        self.__quantity = int(quantity)
+        self.__category = category
+        self.__image = image
+
+    @property
+    def product_id(self):
+        return self.__product_id
+    @property
+    def name(self):
+        return self.__name
+    @name.setter
+    def name(self, value):
+        self.__name = value
+    @property
+    def price(self):
+        return self.__price
+    @price.setter
+    def price(self, value):
+        self.__price = value
+    @property
+    def quantity(self):
+        return self.__quantity
+    @quantity.setter
+    def quantity(self, value):
+        self.__quantity = value
+    @property
+    def category(self):
+        return self.__category
+    @category.setter
+    def category(self, value):
+        self.__category = value
+
+    @property
+    def image(self):
+        return self.__image
+    @image.setter
+    def image(self, value):
+        self.__image = value
 
     def display_info(self):
         print(
@@ -97,10 +132,18 @@ class Product:
                 return
             
         name = input("Enter product name: ")
-        price = float(input("Enter product price: "))
-        quantity = int(input("Enter product quantity: "))
+        try:
+            price = float(input("Enter product price: "))
+            quantity = int(input("Enter product quantity: "))
+            if price <0 or quantity < 0:
+                print("Price and quantity cannot be negative!")
+                return
+        except ValueError:
+            print("Please enter a valid price and quantity!")
+            return
+        
         category = input("Enter product category: ")
-        image = input("Enter product image filename: ")
+        image = input("Enter product image filename: ")                 #.jpg
 
         product = Product(
             product_id,
@@ -156,8 +199,17 @@ class Product:
 
                 print("\nEnter new information:")
                 name = input("Enter new name: ")
-                price = float(input("Enter new price: "))
-                quantity = int(input("Enter new quantity: "))
+                try:
+                    price = float(input("Enter new price: "))
+                    quantity = int(input("Enter new quantity: "))
+
+                    if price < 0 or quantity < 0:
+                        print("Price and quantity cannot be negative!")
+                        return
+                except ValueError:
+                    print("Invalid input! Price and quantity must be numbers.")
+                    return
+                
                 category = input("Enter new category: ")
 
                 # Update product information
@@ -253,10 +305,14 @@ class Product:
                 print("Product: ", p.name)
                 print("Current stock: ", p.quantity)
 
-                quantity = int(input("Enter quantity to add: "))
-                if quantity <=0:
-                    print("Quantity must be greater than 0!")
-                    return
+                try:
+                    quantity = int(input("Enter quantity to add: "))
+                    if quantity <=0:
+                        print("Quantity must be greater than 0!")
+                        return
+                except ValueError:
+                    print("Invalid input!")
+                    
                 p.quantity += quantity
                 Product.save_products(products)
 

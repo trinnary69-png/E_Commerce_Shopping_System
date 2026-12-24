@@ -27,11 +27,13 @@ def register_customer():
         if customer.email == email:
             print("Email already exists!")
             return
-
-    customer = Customer(customer_id, name, email, password)
-    customers.append(customer)
-    Customer.save_customers(customers)
-    print("Registration successfully!")
+    try:
+        customer = Customer(customer_id, name, email, password)
+        customers.append(customer)
+        Customer.save_customers(customers)
+        print("Registration successfully!")
+    except ValueError as e:
+        print("Registration failed:", e)
     
 def login_customer():
     print("\n ====== Customer Login ======")
@@ -89,24 +91,27 @@ def promotion_menu(promotions):
                     break
             else:
                 name = input("Enter Promotion Name: ")
-                discount_rate = float(input("Enter Discount Rate (%): "))
+                try:
+                    discount_rate = float(input("Enter Discount Rate (%): "))
 
-                if discount_rate <=0 or discount_rate >100:
-                    print("Discount must be between 1% and 100%!")
-                    continue
-                start_date = input("Enter start date(YYYY-MM-DD): ")
-                end_date = input("Enter end date(YYYY-MM-DD): ")
+                    if not 0 < discount_rate <= 100:
+                        print("Discount must be between 1% and 100%!")
+                        continue
 
-                if end_date < start_date:
-                    print("End date cannot be earlier than start date!")
+                    start_date = input("Enter start date(YYYY-MM-DD): ")
+                    end_date = input("Enter end date(YYYY-MM-DD): ")
+                    
+                    promotion = Promotion(
+                        promotion_id,
+                        name,
+                        discount_rate,
+                        start_date,
+                        end_date
+                    )
+                except ValueError as e:
+                    print("Cannot create promotion:", e)
                     continue
-                promotion = Promotion(
-                    promotion_id,
-                    name,
-                    discount_rate,
-                    start_date,
-                    end_date
-                )
+
                 promotions.append(promotion)
                 Promotion.save_promotion(promotions)
         elif choice == "2":
@@ -222,8 +227,26 @@ def customer_dashboard(customer, promotions):
             if email_exists:
                 print("Email already exists!")
             else:
-                customer.update_profile(name, email)
-                Customer.save_customers(customers)
+                try:
+                    old_email = customer.email
+                    customer.update_profile(name, email)
+
+                    if old_email != customer.email:
+                        if old_email in shopping_carts:
+                            shopping_carts[customer.email] = shopping_carts.pop(old_email)
+                            Cart.save_cart(shopping_carts)
+
+                        for order in orders:
+                            if order.customer_email == old_email:
+                                order.customer_email = customer.email
+
+                        Order.save_orders(orders)
+                        
+                    Customer.save_customers(shopping_carts)
+
+                except ValueError as e:
+                    print("Profile update failed: ", e)
+
         elif choice == "10":
             print("Logged out successfully!")
             break
@@ -282,7 +305,10 @@ def admin_login():
     password = input("Enter password: ")
 
     if admin.login(username, password):
+        print("Admin login successfully!")
         admin_dashboard()
+    else:
+        print("Invalid username or password!")
 
 def main():
 

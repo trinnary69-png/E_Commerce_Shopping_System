@@ -1,4 +1,3 @@
-
 """TOM Somary"""
 import csv
 from pathlib import Path
@@ -6,9 +5,19 @@ from pathlib import Path
 cart_file = Path(__file__).parent / "data" / "carts.csv"
 class Cart:
     def __init__(self, customer, products, shopping_carts):
-        self.customer = customer
-        self.products = products
-        self.shopping_carts = shopping_carts
+        self.__customer = customer
+        self.__products = products
+        self.__shopping_carts = shopping_carts
+
+    @property
+    def customer(self):
+        return self.__customer
+    @property
+    def products(self):
+        return self.__products
+    @property
+    def shopping_carts(self):
+        return self.__shopping_carts
 
     # Add product to cart
     def add_to_cart(self):
@@ -19,6 +28,7 @@ class Cart:
             if product.product_id == product_id:
                 try:
                     quantity = int(input("Enter quantity: "))
+
                 except ValueError:
                     print("Please enter a valid number!")
                     return
@@ -131,30 +141,36 @@ class Cart:
     @staticmethod
     def load_cart(products):
         shopping_carts = {}
+
         if not cart_file.exists():
             return shopping_carts
+        
         product_dict = {
             product.product_id: product
             for product in products
         }
-        with open(cart_file, "r", newline="", encoding= "utf-8") as file:
-            reader = csv.DictReader(file)
-            for r in reader:
-                email = r["customer_email"]
-                product_id = r["product_id"]
-                product = product_dict.get(product_id)
+        try:
+            with open(cart_file, "r", newline="", encoding= "utf-8") as file:
+                reader = csv.DictReader(file)
 
-                if product is None:
-                    continue
-                try:
-                    quantity = int(r["quantity"])
-                except ValueError:
-                    continue
-                if quantity <= 0:
-                    continue
+                for r in reader:
+                    try:
+                        email = r["customer_email"]
+                        product_id = r["product_id"]
+                        quantity = int(r["quantity"])
 
-                shopping_carts.setdefault(email, []).append({
-                    "product": product,
-                    "quantity": quantity
-                })
+                        product = product_dict.get(product_id)
+
+                        if product is None or quantity <= 0:
+                            continue
+
+                        shopping_carts.setdefault(email, []).append({
+                            "product": product,
+                            "quantity": quantity
+                        })
+                    except (ValueError, TypeError, KeyError):
+                        continue
+        except (OSError, csv.Error) as e:
+            print(f"Error loading cart: {e}")
+            
         return shopping_carts

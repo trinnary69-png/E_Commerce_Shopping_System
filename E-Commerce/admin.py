@@ -1,13 +1,15 @@
 """"THEOUN Somphors"""
-class Admin:
+from user import User
+class Admin(User):
     def __init__(self, username, password):
-        self.username = username
-        self.password = password
+        super().__init__(username, password)
+    @property
+    def username(self):
+        return self.name
 
     def login(self, username, password):
-        if self.username == username and self.password == password:
-            print("Admin login successfully!")
-            return True
-        else:
-            print("Invalid username or password!")
-            return False
+        return self.username == username and self.password == password
+    
+    def get_role(self):
+        return "Admin"
+
