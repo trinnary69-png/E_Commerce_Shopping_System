@@ -11,14 +11,14 @@ class Promotion:
         self.__name = name
         self.__discount_rate = float(discount_rate)
 
-        if not 0 <= discount_rate <= 100:
+        if not 0 <= self.__discount_rate <= 100:
             raise ValueError("Discount rate must be between 0 and 100!")
 
         self.__start_date = date.fromisoformat(start_date)
         self.__end_date = date.fromisoformat(end_date)
 
         if self.__start_date > self.__end_date:
-            raise ValueError("Start date cannot be after and end!")
+            raise ValueError("Start date cannot be after end date!")
     @property
     def promotion_id(self):
         return self.__promotion_id

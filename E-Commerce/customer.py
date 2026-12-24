@@ -15,12 +15,14 @@ class Customer(User):
     @property
     def customer_id(self):
         return self.__customer_id
+    
     @property
     def email(self):
         return self.__email
+    
     @email.setter
     def email(self, value):
-        if "@" not in value:
+        if not isinstance(value, str) or "@" not in value or "." not in value.split("@")[-1]:
             raise ValueError("Invalid email address!")
         self.__email = value
     
@@ -33,12 +35,6 @@ class Customer(User):
         print("Email:", self.email)
 
     def update_profile(self, name, email):
-        if not name.strip():
-            raise ValueError("Name cannot be empty!")
-
-        if "@" not in email:
-            raise ValueError("Invalid email address!")
-        
         self.name = name
         self.email = email
         print("Profile updated successfully!")

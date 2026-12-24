@@ -17,7 +17,8 @@ class Payment:
             self.__discount = self.cal_discount()
             self.__tax = self.cal_tax()
             self.__total_amount = self.cal_payment()
-        except (ValueError, KeyError) as error:
+
+        except (ValueError, TypeError) as error:
             raise ValueError(f"Invalid payment: {error}") from error
     
     @classmethod
@@ -59,6 +60,6 @@ class Payment:
         print(f"Subtotal                        : ${self.subtotal:.2f}")
         print(f"Discount Rate                   : {self.discount_rate}%")
         print(f"Discount                        : ${self.discount:.2f}")
-        print(f"Tax ({self.get_tax_rate()}%)    :")
+        print(f"Tax ({self.get_tax_rate()}%)    : ${self.tax:.2f}")
         print("-"*50)
         print(f"Total Amount                    : ${self.total_amount:.2f}")

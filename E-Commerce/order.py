@@ -57,7 +57,12 @@ class Order:
 
     @payment.setter
     def payment(self, value):
+        if not isinstance(value, Payment):
+            raise TypeError("Payment must be a Payment object!")
+
         self.__payment = value
+        self.__tax = value.tax
+        self.__total_amount = value.total_amount
 
     @property
     def tax(self):
@@ -93,12 +98,18 @@ class Order:
             )
         print("-"*70)
 
-        confirm = input("\n Do you comfirm the order? (Yes/No): ").strip().lower()
+        for item in cart:
+            product = item["product"]
+            if item["quantity"] > product.quantity:
+                print("Not enough stock for product: ", product.name)
+                return
+                    
+        confirm = input("\n Do you confirm the order? (Yes/No): ").strip().lower()
 
         if confirm not in ("yes", "y"):
             print("Order cancelled!")
             return
-        print("Order comfirmed!")
+        print("Order cofirmed!")
 
         for item in cart:
             product = item["product"]

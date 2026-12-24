@@ -10,33 +10,51 @@ class Product:
         self.__name = name
         self.__price = float(price)
         self.__quantity = int(quantity)
+
+        if self.__price < 0 or self.__quantity < 0:
+            raise ValueError("Price and quantity cannot be negative!")
+
         self.__category = category
         self.__image = image
 
     @property
     def product_id(self):
         return self.__product_id
+    
     @property
     def name(self):
         return self.__name
+    
     @name.setter
     def name(self, value):
         self.__name = value
+
     @property
     def price(self):
         return self.__price
+    
     @price.setter
     def price(self, value):
+        value = float(value)
+        if value < 0:
+            raise ValueError("Price cannot be negative!")
         self.__price = value
+
     @property
     def quantity(self):
         return self.__quantity
+    
     @quantity.setter
     def quantity(self, value):
+        value = int(value)
+        if value < 0:
+            raise ValueError("Quantity cannot be negative!")
         self.__quantity = value
+
     @property
     def category(self):
         return self.__category
+    
     @category.setter
     def category(self, value):
         self.__category = value
@@ -44,6 +62,7 @@ class Product:
     @property
     def image(self):
         return self.__image
+    
     @image.setter
     def image(self, value):
         self.__image = value
@@ -67,10 +86,7 @@ class Product:
         with open(file_path, "r", newline="", encoding="utf-8-sig") as file:
             reader = csv.DictReader(file)
 
-            print("CSV HEADERS:", reader.fieldnames)
-
             for row in reader:
-                print("\nCSV ROW:", row)
 
                 if row.get("price") is None:
                     print("ERROR: Price column is missing!")
@@ -312,6 +328,7 @@ class Product:
                         return
                 except ValueError:
                     print("Invalid input!")
+                    return 
                     
                 p.quantity += quantity
                 Product.save_products(products)
