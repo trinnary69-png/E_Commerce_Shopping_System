@@ -242,7 +242,7 @@ def customer_dashboard(customer, promotions):
 
                         Order.save_orders(orders)
                         
-                    Customer.save_customers(shopping_carts)
+                    Customer.save_customers(customers)
 
                 except ValueError as e:
                     print("Profile update failed: ", e)
